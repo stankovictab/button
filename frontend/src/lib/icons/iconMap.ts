@@ -36,6 +36,7 @@ import {
 
 // Custom SVGs (apps not in Simple Icons)
 import buttonSvg from './custom/button.svg?raw';
+import tempestSvg from './custom/tempest.svg?raw';
 import yaziSvg from './custom/yazi.svg?raw';
 import vscodeSvg from './custom/vscode.svg?raw';
 import terminalSvg from './custom/terminal.svg?raw';
@@ -71,6 +72,7 @@ export const iconMap: Record<string, IconEntry> = {
 
     // Custom SVGs
     button: { svg: buttonSvg, hex: 'cccccc' },
+    tempest: { svg: tempestSvg, hex: '2ADEDE' },
     yazi: { svg: yaziSvg, hex: '6CB644' },
     vscode: { svg: vscodeSvg, hex: '007ACC' },
     terminal: { svg: terminalSvg, hex: 'a1a1a1' },

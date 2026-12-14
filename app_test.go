@@ -71,3 +71,26 @@ func TestCloseToTrayReadFailureDoesNotEnableOrOverwrite(t *testing.T) {
 		t.Fatal("enabled preference after failed write")
 	}
 }
+
+func TestSelectAppOnColdAndSecondLaunch(t *testing.T) {
+	action, err := parseLaunchAction([]string{"--app", " Tempest "})
+	if err != nil {
+		t.Fatal(err)
+	}
+	app := NewApp(nil, action, nil)
+	if got := app.TakeRequestedApp(); got != "Tempest" {
+		t.Fatalf("cold launch selected %q", got)
+	}
+	if got := app.TakeRequestedApp(); got != "" {
+		t.Fatalf("replayed %q", got)
+	}
+	app.handleSecondInstanceLaunch([]string{"button", "--app", "Visual Studio Code"})
+	if got := app.TakeRequestedApp(); got != "Visual Studio Code" {
+		t.Fatalf("warm launch selected %q", got)
+	}
+	for _, args := range [][]string{{"--app"}, {"--app", " "}, {"--app", "--quit"}, {"--app", "One", "Two"}} {
+		if _, err := parseLaunchAction(args); err == nil {
+			t.Errorf("accepted %v", args)
+		}
+	}
+}

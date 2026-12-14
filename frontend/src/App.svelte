@@ -1,6 +1,7 @@
 <script lang="ts">
     import {
         GetApps,
+        TakeRequestedApp,
         GetAppInfo,
         GetCurrentOS,
         CreateApp,
@@ -13,7 +14,7 @@
         ImportRegistryApps,
     } from "../wailsjs/go/main/App.js";
     import { EventsOn } from "../wailsjs/runtime/runtime.js";
-    import { onMount } from "svelte";
+    import { onMount, tick } from "svelte";
     import type {
         AppConfig,
         AppsResponse,
@@ -212,6 +213,30 @@
         return version.startsWith("v") ? version : `v${version}`;
     });
 
+    // Keep the user's current form intact until they finish editing.
+    let pendingApp = $state("");
+    let ready = $state(false);
+
+    async function receiveAppRequest() {
+        const name = await TakeRequestedApp();
+        if (name) pendingApp = name;
+    }
+
+    $effect(() => {
+        if (!ready || !pendingApp || hasBlockingOverlay()) return;
+        const name = pendingApp;
+        pendingApp = "";
+        searchQuery = "";
+        // Let the search reset and the sorted app list settle first.
+        tick().then(() => {
+            const index = displayApps.findIndex(
+                (item) => item.app.toLowerCase() === name.toLowerCase(),
+            );
+            if (index >= 0) selectedIndex = index;
+            else addNotification("warning", "App not found. Import it in Button first.");
+        });
+    });
+
     // --- Auto-select first app when search changes ---
     $effect(() => {
         // Access searchQuery to track it
@@ -321,7 +346,7 @@
     }
 
     function loadApps() {
-        GetApps()
+        return GetApps()
             .then((result: AppsResponse) => applyResponse(result))
             .catch((err: any) => {
                 addNotification("error", String(err));
@@ -905,7 +930,7 @@
             .catch(() => {}); // non-critical
 
         // Check if welcome panel should be shown
-        GetUserConfig()
+        const preferences = GetUserConfig()
             .then((cfg) => {
                 if (
                     cfg.lastSortMode === "alpha" ||
@@ -920,13 +945,19 @@
             })
             .catch(() => {});
 
-        loadApps();
+        const stopRequests = EventsOn("app:requested", receiveAppRequest);
+        Promise.all([preferences, loadApps(), receiveAppRequest()]).then(() => {
+            ready = true;
+        });
 
         const cleanup = EventsOn("config:changed", (resp: AppsResponse) => {
             applyResponse(resp);
         });
 
-        return cleanup;
+        return () => {
+            stopRequests();
+            cleanup();
+        };
     });
 
     function setOS(os: "linux" | "darwin" | "windows") {

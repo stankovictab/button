@@ -34,6 +34,7 @@ type App struct {
 	migrationResult MigrationResult
 	builtInRegistry *config.EmbeddedRegistry
 	launchAction    launchAction
+	requestedApp    string
 	tray            *linuxtray.Tray
 	mu              sync.Mutex
 	windowVisible   bool
@@ -47,6 +48,7 @@ func NewApp(builtInRegistry *config.EmbeddedRegistry, action launchAction, tray 
 	return &App{
 		builtInRegistry: builtInRegistry,
 		launchAction:    action,
+		requestedApp:    action.app,
 		tray:            tray,
 		windowVisible:   true,
 	}
@@ -144,7 +146,24 @@ func normalizeSecondInstanceArgs(args []string) []string {
 	return args[1:]
 }
 
+// TakeRequestedApp also handles a launch before the frontend has subscribed.
+func (a *App) TakeRequestedApp() string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	name := a.requestedApp
+	a.requestedApp = ""
+	return name
+}
+
 func (a *App) dispatchLaunchAction(action launchAction) {
+	if action.app != "" {
+		a.mu.Lock()
+		a.requestedApp = action.app
+		a.mu.Unlock()
+		if a.ctx != nil {
+			wailsruntime.EventsEmit(a.ctx, "app:requested")
+		}
+	}
 	switch action {
 	case launchToggle:
 		a.toggleWindow()

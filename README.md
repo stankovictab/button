@@ -29,11 +29,13 @@ The Linux binary accepts a small control surface:
 
 ```bash
 button
+button --app Tempest
 button --toggle
 button --quit
 ```
 
 - `button` starts Button, or focuses the existing window if Button is already running.
+- `button --app Tempest` opens the installed Tempest shortcut sheet. Use any installed app name, quoting names that contain spaces. An open editor keeps its changes until you finish or cancel.
 - `button --toggle` shows or hides the existing window. If Button is not running, it starts Button and shows the window.
 - `button --quit` asks the running Button process to exit cleanly. If Button is not running, it exits successfully. If communication with the running instance fails, it reports an error and exits with a nonzero status.
 
