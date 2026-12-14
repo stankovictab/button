@@ -1,0 +1,55 @@
+app: Tempest
+icon: tempest
+tags: [Productivity, Linux]
+default: true
+groups:
+  - category: Home
+    shortcuts:
+      - desc: Show or hide Tempest on KDE
+        linux: [Meta, T]
+      - desc: Open the Apps page
+        linux: [Ctrl, Shift, A]
+      - desc: Open Tasks
+        linux: [Ctrl, Shift, T]
+      - desc: Open settings and appearance
+        linux: [Ctrl, ","]
+      - desc: Show Tempest shortcuts in Button
+        linux: [Ctrl, "/"]
+  - category: Search
+    shortcuts:
+      - desc: Search apps and tasks
+        linux: [[Ctrl, K], [Ctrl, F]]
+      - desc: Select previous or next result
+        linux: [[ArrowUp], [ArrowDown]]
+      - desc: Open selected result
+        linux: [Enter]
+      - desc: Dismiss popup
+        linux: [Esc]
+  - category: Planner
+    shortcuts:
+      - desc: Add a task for today
+        linux: [Ctrl, N]
+      - desc: Save a task while typing
+        linux: [Enter]
+      - desc: Previous day
+        linux: [Alt, ArrowLeft]
+      - desc: Next day
+        linux: [Alt, ArrowRight]
+      - desc: Return to today
+        linux: [Alt, Home]
+      - desc: Pause or resume active focus
+        linux: [Ctrl, Shift, F]
+  - category: Window
+    shortcuts:
+      - desc: Move between controls
+        linux: [[Tab], [Shift, Tab]]
+      - desc: Hide window
+        linux: [Ctrl, W]
+      - desc: Quit current app
+        linux: [Ctrl, Q]
+      - desc: Increase interface size
+        linux: [[Ctrl, "+"], [Ctrl, "="]]
+      - desc: Decrease interface size
+        linux: [Ctrl, "-"]
+      - desc: Reset interface size
+        linux: [Ctrl, "0"]

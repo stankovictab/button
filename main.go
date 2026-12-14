@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"log"
 	"os"
+	"strings"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -98,18 +99,25 @@ func main() {
 	}
 }
 
-type launchAction string
+type launchAction struct {
+	command string
+	app     string
+}
 
-const (
-	launchDefault launchAction = "default"
-	launchToggle  launchAction = "toggle"
-	launchQuit    launchAction = "quit"
+var (
+	launchDefault = launchAction{}
+	launchToggle  = launchAction{command: "toggle"}
+	launchQuit    = launchAction{command: "quit"}
 )
 
 func parseLaunchAction(args []string) (launchAction, error) {
 	switch len(args) {
 	case 0:
 		return launchDefault, nil
+	case 2:
+		if name := strings.TrimSpace(args[1]); args[0] == "--app" && name != "" && !strings.HasPrefix(name, "-") {
+			return launchAction{command: "app", app: name}, nil
+		}
 	case 1:
 		switch args[0] {
 		case "--toggle":
@@ -119,9 +127,9 @@ func parseLaunchAction(args []string) (launchAction, error) {
 		}
 	}
 
-	return "", fmt.Errorf("invalid arguments")
+	return launchDefault, fmt.Errorf("invalid arguments")
 }
 
 func printUsage() {
-	fmt.Fprintln(os.Stderr, "Usage: button [--toggle|--quit]")
+	fmt.Fprintln(os.Stderr, "Usage: button [--app NAME|--toggle|--quit]")
 }
