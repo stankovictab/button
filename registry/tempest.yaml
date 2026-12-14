@@ -7,11 +7,11 @@ groups:
     shortcuts:
       - desc: Show or hide Tempest on KDE
         linux: [Meta, T]
-      - desc: Browse all apps
+      - desc: Open the Apps page
         linux: [Ctrl, Shift, A]
       - desc: Open Tasks
         linux: [Ctrl, Shift, T]
-      - desc: Open settings
+      - desc: Open settings and appearance
         linux: [Ctrl, ","]
       - desc: Show Tempest shortcuts in Button
         linux: [Ctrl, "/"]
@@ -47,3 +47,9 @@ groups:
         linux: [Ctrl, W]
       - desc: Quit current app
         linux: [Ctrl, Q]
+      - desc: Increase interface size
+        linux: [[Ctrl, "+"], [Ctrl, "="]]
+      - desc: Decrease interface size
+        linux: [Ctrl, "-"]
+      - desc: Reset interface size
+        linux: [Ctrl, "0"]

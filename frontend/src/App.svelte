@@ -216,6 +216,7 @@
     // Keep the user's current form intact until they finish editing.
     let pendingApp = $state("");
     let ready = $state(false);
+    let pendingReloads = $state(0);
 
     async function receiveAppRequest() {
         const name = await TakeRequestedApp();
@@ -223,7 +224,7 @@
     }
 
     $effect(() => {
-        if (!ready || !pendingApp || hasBlockingOverlay()) return;
+        if (!ready || pendingReloads || !pendingApp || hasBlockingOverlay()) return;
         const name = pendingApp;
         pendingApp = "";
         searchQuery = "";
@@ -346,11 +347,16 @@
     }
 
     function loadApps() {
+        // A save can reorder last-updated rows after the editor closes.
+        pendingReloads++;
         return GetApps()
             .then((result: AppsResponse) => applyResponse(result))
             .catch((err: any) => {
                 addNotification("error", String(err));
                 apps = [];
+            })
+            .finally(() => {
+                pendingReloads--;
             });
     }
 
